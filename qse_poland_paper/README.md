@@ -31,6 +31,8 @@ run_baseline.py            orchestrator (front-end): writes runs/<run_id>/
 run_viz.py                 visualization runner (1 run, or comparison of >=2)
 ```
 
+
+
 ## Quick start
 
 ```bash
@@ -79,10 +81,9 @@ modes via `io/trade`. Each is a named seam, not a rewrite.
 
 ## Known limitations (current baseline)
 
-- Floor-space price `Q_n` is a single 2021 hedonic index, reused for all years
-  (per-year swap-in is a one-line config change once the indices exist).
 - `alpha` and other structural parameters are documented, sourced config knobs
-  with sensitivity grids; `phi` is estimated in-sample every year (2026 borrows
-  2021's `phi`).
+with sensitivity grids; `phi` is estimated in-sample every year (2026 borrows
+2021's `phi`).
 - Observed flow matrices are IPF-raked to the trusted labour margins (phi-
-  invariant) to fix census-censoring / TERYT-vintage inconsistencies.
+invariant) to fix census-censoring / TERYT-vintage inconsistencies.
+

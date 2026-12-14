@@ -124,6 +124,14 @@ def main(argv=None):
     ap.add_argument("--border-commute-cost", type=float, default=1.5,
                     help="cross-seam commuting-cost factor for the border six-hat maps "
                          "(1.5 matches the existing map_border_rhat manuscript figure)")
+    ap.add_argument("--border-trade-cost", type=float, default=1.0,
+                    help="cross-seam trade-cost factor for the border six-hat maps "
+                         "(only applied when --border-channels includes trade)")
+    ap.add_argument("--border-channels", default="commute",
+                    choices=["commute", "trade", "both"],
+                    help="cost channel(s) shocked in the border six-hat maps; "
+                         "'commute' reproduces the existing manuscript filenames, "
+                         "'trade'/'both' write map_border_<channel>_... alongside them")
     args = ap.parse_args(argv)
 
     style.use_style(usetex=args.usetex)
@@ -248,16 +256,20 @@ def main(argv=None):
         print("  [warn] no observed-flow runs; skipping border/removal hat maps")
 
     bcost = args.border_commute_cost
+    tcost = args.border_trade_cost
+    bchan = args.border_channels
+    ftag = "" if bchan == "commute" else f"_{bchan}"
     for r in obs_runs:
         y = r.year
-        bres = P.impose_border(r, parts[y], commute_cost=bcost, channels="commute")
+        bres = P.impose_border(r, parts[y], commute_cost=bcost, trade_cost=tcost,
+                               channels=bchan)
         for key, lab, phrase in HAT_OBJS:
             maps.choropleth(
                 gpkg, r.codes, np.log(np.asarray(bres[key], float)), diverging=True,
-                title=rf"{phrase} {lab}, partition border ({y})",
+                title=rf"{phrase} {lab}, partition border ({y}, {bchan})",
                 label=lab, seams=seams,
-                outpath=outdir / f"map_border_{key}_hat_{y}_seams", **sv)
-        print(f"    border six-hat maps: {y} (commute x{bcost})")
+                outpath=outdir / f"map_border{ftag}_{key}_hat_{y}_seams", **sv)
+        print(f"    border six-hat maps: {y} ({bchan} commute x{bcost} trade x{tcost})")
 
     for r in obs_runs:
         y = r.year
